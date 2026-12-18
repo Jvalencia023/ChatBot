@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vegas · Agente de IA</title>
+<meta name="claude:search" content="Interfaz de chat para un asistente de inteligencia artificial en español. La persona escribe una pregunta, ve un estado de carga y recibe la respuesta del modelo. Usa el endpoint seguro /api/chat, mensajes de error claros y diseño claro y oscuro. Parecido a un chatbot o ChatGPT sencillo.">
+<style>
+
+:root{--bg:#f6f7fb;--card:#fff;--text:#1d2433;--muted:#6b7385;--line:#e3e6ee;--accent:#4f46e5;--accent-text:#fff;--user:#4f46e5;--user-text:#fff;--bot:#eef0f7;--err-bg:#fdecec;--err:#b42318;--ok:#12805c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1220;--card:#181c2e;--text:#e8eaf3;--muted:#9aa3bb;--line:#2a3050;--accent:#7c83ff;--accent-text:#0f1220;--user:#5b63e6;--user-text:#fff;--bot:#232842;--err-bg:#3a1c20;--err:#ff9b94;--ok:#5fd3a6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1220;--card:#181c2e;--text:#e8eaf3;--muted:#9aa3bb;--line:#2a3050;--accent:#7c83ff;--accent-text:#0f1220;--user:#5b63e6;--user-text:#fff;--bot:#232842;--err-bg:#3a1c20;--err:#ff9b94;--ok:#5fd3a6;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center}
+.app{width:100%;max-width:760px;height:100%;display:flex;flex-direction:column;background:var(--card);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--accent-text);display:grid;place-items:center;font-size:20px}
+.title{font-weight:650;font-size:16px}
+.sub{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+header button{margin-left:auto}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:10px;padding:7px 12px}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.badge{font-size:11px;background:var(--bot);color:var(--muted);padding:2px 8px;border-radius:99px}
+#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word;font-size:15px}
+.bot{background:var(--bot);align-self:flex-start;border-bottom-left-radius:4px}
+.user{background:var(--user);color:var(--user-text);align-self:flex-end;border-bottom-right-radius:4px}
+.err{background:var(--err-bg);color:var(--err);align-self:flex-start;border-radius:12px}
+.typing span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--muted);animation:b 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes b{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}
+.chips button{font-size:13px;border-radius:99px}
+form{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+textarea{flex:1;resize:none;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);max-height:120px}
+textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+form button{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:600}
+.foot{font-size:11px;color:var(--muted);text-align:center;padding:0 16px 10px}
+
+#root{width:100%;height:100%} .app{height:100dvh;margin:auto} #chat{min-height:0} header button{font-size:13px} .sub{flex-wrap:wrap} @media(max-width:420px){header{gap:8px;padding:14px 12px}header button{max-width:112px;padding:7px 8px}.msg{max-width:92%}} @media(prefers-reduced-motion:reduce){.typing span{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo" aria-hidden="true">✦</div>
+    <div>
+      <div class="title" id="agentName">Vegas</div>
+      <div class="sub"><span class="dot"></span><span id="modeLabel">OpenRouter</span> · <span class="badge" id="modelBadge"></span></div>
+    </div>
+    <button id="clear" type="button">Nueva conversación</button>
+  </header>
+  <div id="chat" role="log" aria-label="Conversación" aria-live="polite" aria-busy="false"></div>
+  <div class="chips" id="chips"></div>
+  <form id="form">
+    <textarea id="input" rows="1" placeholder="Escribe tu pregunta…" aria-label="Mensaje" maxlength="12000"></textarea>
+    <button id="send" type="submit">Enviar</button>
+  </form>
+  <div class="foot">Las respuestas de la IA pueden contener errores. Verifica la información importante y no compartas datos personales.</div>
+</div>
+<!-- Servir desde el mismo sitio que POST /api/chat. Requiere el servidor del proyecto; no funciona con file://. La clave y la verificación de precio cero permanecen en el servidor. -->
+<script>
+const CONFIG = {
+  name: "Vegas",
+  model: "Nemotron 3 Ultra (free)",
+  endpoint: "/api/chat",
+  timeoutMs: 90000,
+  welcome: "¡Hola! Soy Vegas, tu asistente. Pregúntame lo que necesites.",
+  suggestions: ["¿Qué puedes hacer?", "Explícame algo con un ejemplo", "Dame una idea para empezar"]
+};
+const chat = document.getElementById("chat"), input = document.getElementById("input"),
+      send = document.getElementById("send"), form = document.getElementById("form");
+let history = [], busy = false, active = null;
+
+document.getElementById("agentName").textContent = CONFIG.name;
+document.getElementById("modelBadge").textContent = CONFIG.model;
+document.getElementById("modeLabel").textContent = "OpenRouter";
+
+function add(text, cls) {
+  const d = document.createElement("div");
+  d.className = "msg " + cls; d.textContent = text;
+  if (cls === "err") d.setAttribute("role", "alert");
+  chat.appendChild(d); chat.scrollTop = chat.scrollHeight; return d;
+}
+function typing() {
+  const d = document.createElement("div");
+  d.className = "msg bot typing"; d.setAttribute("role", "status"); d.setAttribute("aria-label", "Vegas está escribiendo"); d.innerHTML = "<span></span><span></span><span></span>";
+  chat.appendChild(d); chat.scrollTop = chat.scrollHeight; return d;
+}
+function updateSend() { send.disabled = busy || !input.value.trim(); }
+function setBusy(v) {
+  busy = v; input.disabled = v; updateSend(); chat.setAttribute("aria-busy", String(v));
+  document.querySelectorAll("#chips button").forEach(b => b.disabled = v);
+  if (!v) input.focus();
+}
+async function handle(text) {
+  text = text.trim(); if (!text || active || text.length > 12000) return;
+  document.getElementById("chips").style.display = "none";
+  add(text, "user"); const pending = [...history, { role: "user", content: text }];
+  input.value = ""; input.style.height = "auto";
+  const controller = new AbortController(); active = controller; setBusy(true);
+  const indicator = typing(), timer = setTimeout(() => controller.abort(), CONFIG.timeoutMs);
+  try {
+    const res = await fetch(CONFIG.endpoint, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: pending }), signal: controller.signal
+    });
+    const data = await res.json();
+    if (!res.ok || typeof data.reply !== "string" || !data.reply.trim())
+      throw new Error(res.status === 429 ? "USAGE_LIMIT" : data.code || "MODEL_UNAVAILABLE");
+    if (active !== controller) return;
+    indicator.remove(); add(data.reply, "bot");
+    history = [...pending, { role: "assistant", content: data.reply }];
+  } catch (error) {
+    if (active !== controller) return;
+    indicator.remove(); const code = error instanceof Error ? error.message : "CONNECTION_FAILED";
+    const message = controller.signal.aborted || code === "TIMEOUT"
+      ? "El modelo tardó demasiado en responder. Intenta de nuevo."
+      : code === "USAGE_LIMIT" ? "Se alcanzó el límite de uso del modelo gratuito. Espera un momento e inténtalo otra vez."
+      : code === "NOT_CONFIGURED" ? "Falta configurar la conexión con OpenRouter. Guarda la clave como secreto OPENROUTER_API_KEY."
+      : code === "MODEL_UNAVAILABLE" ? "El modelo gratuito no está disponible en este momento. Prueba más tarde. No se usará un modelo de pago."
+      : code === "INVALID_MESSAGES" ? "La conversación es demasiado larga o el mensaje no es válido. Inicia una nueva conversación."
+      : "No se pudo conectar. Revisa tu conexión a internet e inténtalo otra vez.";
+    add(message, "err");
+  } finally {
+    clearTimeout(timer); if (active === controller) { active = null; setBusy(false); }
+  }
+}
+
+function reset() {
+  if (active) active.abort(); active = null; input.value = ""; input.style.height = "auto";
+  history = []; chat.innerHTML = ""; add(CONFIG.welcome, "bot");
+  const c = document.getElementById("chips"); c.innerHTML = ""; c.style.display = "flex";
+  CONFIG.suggestions.forEach(s => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = s;
+    b.onclick = () => handle(s); c.appendChild(b);
+  });
+  setBusy(false);
+}
+form.addEventListener("submit", e => { e.preventDefault(); handle(input.value); });
+input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handle(input.value); } });
+input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 120) + "px"; updateSend(); });
+document.getElementById("clear").onclick = reset;
+reset();
+</script>
+</body>
+</html>
