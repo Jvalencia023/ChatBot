@@ -62,7 +62,7 @@ Se usó el mismo texto con los tres modelos:
 
 - **Costo por API:** $0 en entrada y salida en los tres modelos (variantes `:free`).
 - **Límites:** según una verificación del 10 de diciembre de 2026, los modelos `:free` de OpenRouter tienen un tope de 20 solicitudes por minuto y 50 por día (1.000 al día con una recarga de $10). La lista de modelos gratuitos cambia seguido. En nuestras pruebas, Gemma falló por límite de uso.
-- **Privacidad de los datos:** *(PENDIENTE: revisar la política del proveedor de cada modelo en su ficha de OpenRouter. Algunos modelos gratuitos advierten que los prompts pueden retenerse y usarse para entrenar modelos.)* Todas las pruebas se hicieron con información ficticia.
+- **Privacidad de los datos: Algunos modelos gratuitos advierten que los prompts pueden retenerse y usarse para entrenar modelos. Todas las pruebas se hicieron con información ficticia.
 
 ## 3. Matriz de comparación
 
@@ -91,8 +91,10 @@ Reconocemos su debilidad: presentó cifras con seguridad que no eran exactas. Pa
 
 ## 5. Proyecto y prompt de integración
 
-- **Enlace al proyecto o repositorio:** *(PENDIENTE: pegar el enlace)*
-- **Interfaz del asistente:** chat llamado **Vegas**, con estado de carga, mensajes de error claros (límite de uso, modelo no disponible, falla de conexión, tiempo agotado) y modo claro y oscuro.
+- **Enlace al proyecto o repositorio: https://github.com/Jvalencia023/ChatBot/tree/main
+- **Interfaz del asistente:
+<img width="754" height="840" alt="image" src="https://github.com/user-attachments/assets/95fed798-fdba-45f7-b077-a31891918cce" />
+
 
 Prompt utilizado para solicitar la integración (confirmar el identificador del modelo en OpenRouter):
 
